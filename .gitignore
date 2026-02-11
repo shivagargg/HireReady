@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+resumes.db
+*.db
+.streamlit/secrets.toml
+venv/
+.env/
