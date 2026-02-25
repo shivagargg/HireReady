@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — HireReady</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15h8v1.5H8V15zm0-3h8v1.5H8V12zm0-3h5v1.5H8V9z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">HireReady</div>
+      </div>
+      <span class="brand-tag">AI</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Navigation</div>
+      <a href="dashboard.html" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="resume-builder.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Resume Builder
+      </a>
+      <a href="interview-coach.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Interview Coach
+        <span class="nav-badge">New</span>
+      </a>
+      <a href="resume-history.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Resume History
+      </a>
+      <a href="settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-title">Resume & Job</div>
+      <div class="upload-zone" id="uploadZone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p><strong>Upload resume</strong><br/>PDF or DOCX · up to 10 MB</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Description</label>
+        <textarea id="jobDesc" placeholder="Paste the full job description here…" style="min-height:100px; font-size:0.825rem;"></textarea>
+      </div>
+      <button class="btn btn-primary w-full" style="margin-top:6px;" onclick="runATS()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Run Simulation
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">Jordan Davis</div>
+        <div class="user-plan">Pro Plan · 12 scans left</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="header-page-title">Dashboard</div>
+          <div class="header-breadcrumb">HireReady <span>›</span> Overview</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"></div>
+        <div class="header-avatar">JD</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Metric cards -->
+      <div class="metric-cards">
+        <div class="metric-card anim-fade-up stagger-1">
+          <div class="metric-icon" style="background:var(--color-accent-light);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="metric-value" id="atsScore">0</div>
+          <div class="metric-label">ATS Score</div>
+          <div class="metric-change up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            +12 pts this week
+          </div>
+        </div>
+        <div class="metric-card anim-fade-up stagger-2">
+          <div class="metric-icon" style="background:var(--color-success-light);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="metric-value" id="semanticScore">0%</div>
+          <div class="metric-label">Semantic Match</div>
+          <div class="metric-change up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            +5% vs last scan
+          </div>
+        </div>
+        <div class="metric-card anim-fade-up stagger-3">
+          <div class="metric-icon" style="background:var(--color-warning-light);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-warning)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="metric-value" id="missingKeywords">0</div>
+          <div class="metric-label">Missing Keywords</div>
+          <div class="metric-change down">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            -3 from last scan
+          </div>
+        </div>
+        <div class="metric-card anim-fade-up stagger-4">
+          <div class="metric-icon" style="background:var(--color-info-light);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-info)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="metric-value">7</div>
+          <div class="metric-label">Scans Run</div>
+          <div class="metric-change up">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            2 this week
+          </div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="dashboard-grid">
+
+        <!-- ATS Score ring -->
+        <div class="card col-span-1 anim-fade-up stagger-1">
+          <div class="card-header">
+            <div>
+              <div class="section-title">ATS Score</div>
+              <div class="section-desc">Overall compatibility</div>
+            </div>
+            <span class="badge badge-success">Good</span>
+          </div>
+          <div class="card-body" style="padding-top:12px;">
+            <div class="ats-score-ring">
+              <svg width="200" height="200" data-score="78" class="score-ring-svg" id="scoreRingSvg">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#5b5ef4"/>
+                    <stop offset="100%" stop-color="#8b5cf6"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="80" class="score-ring-bg"/>
+                <circle cx="100" cy="100" r="80" class="score-ring-fill" id="scoreRingFill"/>
+                <g class="score-ring-center">
+                  <text x="100" y="95" class="score-ring-value" id="ringScore">0</text>
+                  <text x="100" y="116" class="score-ring-label">ATS Score</text>
+                </g>
+              </svg>
+            </div>
+            <div style="display:flex; justify-content:space-around; margin-top:4px;">
+              <div style="text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--color-text-primary);">82%</div>
+                <div class="text-xs text-muted">Semantic Sim.</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--color-text-primary);">71%</div>
+                <div class="text-xs text-muted">Keyword Match</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--color-text-primary);">88%</div>
+                <div class="text-xs text-muted">Formatting</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category breakdown -->
+        <div class="card col-span-1 anim-fade-up stagger-2">
+          <div class="card-header">
+            <div>
+              <div class="section-title">Category Breakdown</div>
+              <div class="section-desc">Score by section</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="category-list">
+              <div>
+                <div class="category-item-label">
+                  <span class="category-name">Skills Match</span>
+                  <span class="category-score">74%</span>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" data-width="74" style="width:0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="category-item-label">
+                  <span class="category-name">Experience Relevance</span>
+                  <span class="category-score">88%</span>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" data-width="88" style="width:0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="category-item-label">
+                  <span class="category-name">Keyword Density</span>
+                  <span class="category-score">61%</span>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-bar warning" data-width="61" style="width:0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="category-item-label">
+                  <span class="category-name">Education</span>
+                  <span class="category-score">92%</span>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-bar success" data-width="92" style="width:0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="category-item-label">
+                  <span class="category-name">Readability</span>
+                  <span class="category-score">80%</span>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" data-width="80" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Radar chart -->
+        <div class="card col-span-1 anim-fade-up stagger-3">
+          <div class="card-header">
+            <div>
+              <div class="section-title">Skill Radar</div>
+              <div class="section-desc">Competency overview</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding-top:0;">
+            <div class="radar-wrap">
+              <svg id="radarSvg" width="260" height="260" viewBox="0 0 260 260"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill Gap Analysis -->
+        <div class="card col-span-2 anim-fade-up stagger-2">
+          <div class="card-header">
+            <div>
+              <div class="section-title">Skill Gap Analysis</div>
+              <div class="section-desc">Skills found vs. required in the job description</div>
+            </div>
+            <span class="badge badge-warning">5 Gaps Found</span>
+          </div>
+          <div class="card-body">
+            <div class="skill-section-title">Technical Skills</div>
+            <div class="skill-tags">
+              <span class="tag present">Python</span>
+              <span class="tag present">SQL</span>
+              <span class="tag present">Docker</span>
+              <span class="tag present">AWS</span>
+              <span class="tag present">REST APIs</span>
+              <span class="tag missing">TypeScript</span>
+              <span class="tag missing">Kubernetes</span>
+              <span class="tag missing">GraphQL</span>
+            </div>
+            <div class="skill-section-title">Tools & Technologies</div>
+            <div class="skill-tags">
+              <span class="tag present">Git</span>
+              <span class="tag present">Terraform</span>
+              <span class="tag present">Jenkins</span>
+              <span class="tag present">PostgreSQL</span>
+              <span class="tag missing">Datadog</span>
+              <span class="tag missing">Kafka</span>
+            </div>
+            <div class="skill-section-title">Soft Skills</div>
+            <div class="skill-tags">
+              <span class="tag present">Team Leadership</span>
+              <span class="tag present">Communication</span>
+              <span class="tag present">Problem Solving</span>
+              <span class="tag present">Agile</span>
+              <span class="tag missing">Cross-functional Collaboration</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="col-span-3 anim-fade-up stagger-3">
+          <div class="ai-insights-card">
+            <div class="ai-insights-header">
+              <div class="ai-badge">
+                <div class="ai-pulse"></div>
+                AI Insights
+              </div>
+              <div>
+                <div class="section-title" style="margin:0;">Personalized recommendations</div>
+                <div class="section-desc">Based on your resume vs. target job description</div>
+              </div>
+              <span class="badge badge-accent" style="margin-left:auto;">4 actions</span>
+            </div>
+
+            <div class="insight-item">
+              <div class="insight-header">
+                <div class="insight-icon" style="background:var(--color-danger-light);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="insight-priority" style="background:var(--color-danger-light); color:var(--color-danger);">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    High Priority
+                  </div>
+                  <div class="insight-title">Add TypeScript to Skills</div>
+                  <div class="insight-preview">TypeScript is mentioned 6 times in the JD but missing from your resume.</div>
+                </div>
+                <svg class="insight-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="insight-body">
+                TypeScript is explicitly listed as a required skill and appears in the responsibilities section 6 times. Even if you have JavaScript experience, add TypeScript to your Skills section. If you've used it in any project, mention it in the relevant experience bullet point. Example: <em>"Refactored frontend codebase from JavaScript to TypeScript, reducing runtime errors by 35%."</em>
+              </div>
+            </div>
+
+            <div class="insight-item">
+              <div class="insight-header">
+                <div class="insight-icon" style="background:var(--color-success-light);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="insight-priority" style="background:var(--color-success-light); color:var(--color-success);">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+                    Strength
+                  </div>
+                  <div class="insight-title">Strong Technical Background</div>
+                  <div class="insight-preview">Your experience shows strong progression and diverse skill exposure.</div>
+                </div>
+                <svg class="insight-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="insight-body">
+                Your 4+ years of backend engineering experience with Python, AWS, and Docker aligns very well with the position. The hiring manager will see clear career progression from Engineer to Senior Engineer. Your work at [Company] on distributed systems is a differentiator — make sure it's highlighted near the top of your experience section.
+              </div>
+            </div>
+
+            <div class="insight-item">
+              <div class="insight-header">
+                <div class="insight-icon" style="background:var(--color-warning-light);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-warning)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="insight-priority" style="background:var(--color-warning-light); color:var(--color-warning);">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                    Medium Priority
+                  </div>
+                  <div class="insight-title">Optimize Action Verbs</div>
+                  <div class="insight-preview">Use stronger action verbs to convey impact. Replace passive language with power words.</div>
+                </div>
+                <svg class="insight-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="insight-body">
+                Your bullet points frequently start with weak verbs like "helped", "worked on", and "was responsible for." Replace these with impactful verbs such as <strong>"architected"</strong>, <strong>"orchestrated"</strong>, <strong>"scaled"</strong>, <strong>"pioneered"</strong>, and <strong>"drove"</strong>. Example: Instead of <em>"Helped with API development"</em> → <em>"Architected RESTful API serving 2M+ daily requests with 99.9% uptime."</em>
+              </div>
+            </div>
+
+            <div class="insight-item">
+              <div class="insight-header">
+                <div class="insight-icon" style="background:var(--color-accent-light);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="insight-priority" style="background:var(--color-accent-light); color:var(--color-accent);">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    Quick Win
+                  </div>
+                  <div class="insight-title">Add Quantifiable Achievements</div>
+                  <div class="insight-preview">Only 2 of your 8 bullet points include metrics. Add measurable impact to stand out.</div>
+                </div>
+                <svg class="insight-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="insight-body">
+                Resumes with quantified achievements receive 40% more responses. For each role, answer: How many? How much? How fast? Examples of strong bullets: <em>"Reduced deployment time by 60% via CI/CD pipeline automation"</em>, <em>"Mentored a team of 5 engineers, achieving 95% sprint velocity"</em>, <em>"Optimized database queries resulting in 3x faster page load times."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+async function updateDashboard(data) {
+  if (!data.analysis) return;
+
+  const score = data.analysis.total_score || 0;
+  const semantic = data.semantic || 0;
+  const missing = data.analysis.missing_keywords?.technical?.length || 0;
+
+  // Metric cards
+  document.getElementById("atsScore").innerText = score;
+  document.getElementById("semanticScore").innerText = semantic + "%";
+  document.getElementById("missingKeywords").innerText = missing;
+
+  // Ring
+  document.getElementById("ringScore").innerText = score;
+  animateScoreRing(score);
+
+  // Category breakdown
+  const cats = data.analysis.category_scores || {};
+  updateCategory("Skills Match", cats.skills);
+  updateCategory("Experience Relevance", cats.experience);
+  updateCategory("Keyword Density", cats.keywords);
+  updateCategory("Education", cats.education);
+  updateCategory("Readability", cats.readability);
+
+  // Missing keyword tags
+  updateSkillTags(data.analysis.missing_keywords);
+}
+
+function updateCategory(name, value) {
+  const labels = document.querySelectorAll(".category-name");
+  labels.forEach((label) => {
+    if (label.innerText.includes(name)) {
+      const score = label.parentElement.querySelector(".category-score");
+      const bar = label.parentElement.nextElementSibling.querySelector(".progress-bar");
+
+      if (value !== undefined) {
+        score.innerText = value + "%";
+        bar.style.width = value + "%";
+      }
+    }
+  });
+}
+
+function updateSkillTags(missing) {
+  if (!missing) return;
+
+  const allTags = document.querySelectorAll(".tag.missing");
+
+  allTags.forEach(tag => tag.remove());
+
+  const container = document.querySelector(".skill-tags");
+
+  Object.values(missing).flat().forEach(skill => {
+    const el = document.createElement("span");
+    el.className = "tag missing";
+    el.innerText = skill;
+    container.appendChild(el);
+  });
+}
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    animateScoreRing(78);
+  });
+</script>
+</body>
+</html>
