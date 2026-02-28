@@ -85,20 +85,25 @@ def get_ats_analysis(resume_text, job_description):
     Current Readability: {readability}. Semantic Base: {sem_score}%.
     Industry Keywords: {json.dumps(INDUSTRY_KEYWORDS)}
 
-    JSON format:
+    JSON format (valid JSON only):
     {{
         "total_score": 0,
         "category_scores": {{
-            "skills":0,
-            "experience":0,
-            "keywords":0,
-            "education":0,
-            "readability":{readability}
+            "skills": 0,
+            "experience": 0,
+            "keywords": 0,
+            "education": 0,
+            "readability": {readability}
         }},
         "missing_keywords": {{
-            "technical":[],
-            "tools":[],
-            "soft_skills":[]
+            "technical": [],
+            "tools": [],
+            "soft_skills": []
+        }},
+        "present_keywords": {{
+            "technical": [],
+            "tools": [],
+            "soft_skills": []
         }},
         "suggestions": []
     }}
@@ -136,3 +141,73 @@ def get_tailored_resume(resume_text, job_description):
     )
 
     return completion.choices[0].message.content
+
+
+# ==============================
+# 🗂️ Resume JSON Parsing (Tailored)
+# ==============================
+def parse_resume_to_json(resume_text, job_desc=""):
+    tailoring_instruction = ""
+    if job_desc and job_desc.strip():
+        tailoring_instruction = f"""
+    CRITICAL INSTRUCTION: A Job Description has been provided below. You MUST heavily tailor the extracted summaries, 
+    skills, and bullet points to emphasize keywords, technologies, and achievements that align directly with the Job Description. 
+    Rewrite the experience descriptions using the STAR method to best position the candidate for this specific role.
+
+    JOB DESCRIPTION:
+    {job_desc}
+    """
+
+    prompt = f"""
+    Extract the following structured information from the provided resume text.
+    {tailoring_instruction}
+    Return ONLY valid JSON. If a piece of information is missing, use an empty string or empty array.
+
+    Required JSON format:
+    {{
+      "personal": {{
+        "name": "",
+        "title": "",
+        "email": "",
+        "phone": "",
+        "location": "",
+        "linkedin": "",
+        "summary": ""
+      }},
+      "skills": [],
+      "experience": [
+        {{
+          "title": "",
+          "company": "",
+          "start": "",
+          "end": "",
+          "desc": ""
+        }}
+      ],
+      "projects": [
+        {{
+          "name": "",
+          "tech": "",
+          "desc": ""
+        }}
+      ],
+      "education": [
+        {{
+          "degree": "",
+          "institution": "",
+          "year": ""
+        }}
+      ]
+    }}
+
+    RESUME TEXT: 
+    {resume_text}
+    """
+
+    completion = client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_object"}
+    )
+    
+    return json.loads(completion.choices[0].message.content)

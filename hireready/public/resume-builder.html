@@ -1,41 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Resume Builder — HireReady</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-<div class="sidebar-overlay" id="sidebar-overlay"></div>
-<div class="app-layout">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15h8v1.5H8V15zm0-3h8v1.5H8V12zm0-3h5v1.5H8V9z"/></svg>
+  <!-- html2pdf for robust frontend PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="HireReady logo" style="width:100%;height:100%;object-fit:contain;" />
+        </div>
+        <div>
+          <div class="brand-name">HireReady</div>
+        </div>
+        <span class="brand-tag">AI</span>
       </div>
-      <div><div class="brand-name">HireReady</div></div>
-      <span class="brand-tag">AI</span>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-label">Navigation</div>
-      <a href="dashboard.html" class="nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        Dashboard
-      </a>
-      <a href="resume-builder.html" class="nav-item active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Resume Builder
-      </a>
-      <a href="interview-coach.html" class="nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-        Interview Coach
-      </a>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Navigation</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="resume-builder.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          Resume Builder
+        </a>
+        <a href="interview-coach.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+          </svg>
+          Interview Coach
+        </a>
+        <!--
       <a href="resume-history.html" class="nav-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Resume History
@@ -44,348 +64,421 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
         Settings
       </a>
-    </nav>
-    <div class="sidebar-panel">
-      <div class="sidebar-panel-title">Resume & Job</div>
-      <div class="upload-zone">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <p><strong>Upload resume</strong><br/>PDF or DOCX</p>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Job Description</label>
-        <textarea placeholder="Paste job description…" style="min-height:80px; font-size:0.825rem;"></textarea>
-      </div>
-      <button onclick="runATS()" class="btn btn-primary w-full" style="margin-top:6px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        Run Simulation
-      </button>
-    </div>
-    <div class="sidebar-footer">
-      <div class="user-avatar">JD</div>
-      <div class="user-info">
-        <div class="user-name">Jordan Davis</div>
-        <div class="user-plan">Pro Plan · 12 scans left</div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main -->
-  <div class="main-content">
-    <header class="top-header">
-      <div class="header-left">
-        <button class="mobile-menu-btn" id="mobileMenuBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      -->
+      </nav>
+      <div class="sidebar-panel">
+        <div class="sidebar-panel-title">Resume & Job</div>
+        <div class="upload-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <p><strong>Upload resume</strong><br />PDF or DOCX</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Description</label>
+          <textarea id="jobDesc" placeholder="Paste job description…"
+            style="min-height:80px; font-size:0.825rem;"></textarea>
+        </div>
+        <button onclick="runATS()" class="btn btn-primary w-full" style="margin-top:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+          Build Resume
         </button>
-        <div>
-          <div class="header-page-title">Resume Builder</div>
-          <div class="header-breadcrumb">HireReady <span>›</span> Builder</div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-avatar">SG</div>
+        <div class="user-info">
+          <div class="user-name">Shiva Garg</div>
+          <div class="user-plan">Pro Plan · 12 scans left</div>
         </div>
       </div>
-      <div class="header-right">
-        <button class="btn btn-secondary btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export PDF
-        </button>
-        <button class="btn btn-secondary btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export DOCX
-        </button>
-        <span class="badge badge-muted btn-sm">LaTeX — Coming soon</span>
-        <button class="btn btn-primary btn-sm">Save Version</button>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <div class="header-page-title">Resume Builder</div>
+            <div class="header-breadcrumb">HireReady <span>›</span> Builder</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <button id="btn-export-pdf" class="btn btn-secondary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export PDF
+          </button>
+          </button>
+          <button id="btn-save-version" class="btn btn-primary btn-sm">Save Version</button>
+          <!--
         <button class="notif-btn" id="notifBtn" aria-label="Notifications">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
         </button>
-        <div class="theme-toggle" onclick="toggleTheme()"></div>
-        <div class="header-avatar">JD</div>
-      </div>
-    </header>
-
-    <main class="page-content">
-      <!-- Template selector -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="section-title">Choose Template</div>
-          <span class="badge badge-accent">3 templates</span>
+        -->
+          <div class="theme-toggle"></div>
+          <!-- <div class="header-avatar">JD</div> -->
         </div>
-        <div class="card-body" style="padding-top:16px;">
-          <div class="template-grid">
-            <div class="template-card selected" data-template="minimal">
-              <div class="template-preview">
-                <div class="template-mini-line accent" style="width:50%;height:10px;margin-bottom:8px;"></div>
-                <div class="template-mini-line short"></div>
-                <div class="template-mini-line med"></div>
-                <div class="template-mini-line short"></div>
-              </div>
-              <div class="template-name">Minimal</div>
-            </div>
-            <div class="template-card" data-template="modern">
-              <div class="template-preview" style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
-                <div style="background:var(--color-accent-light); border-radius:4px; padding:6px;">
-                  <div class="template-mini-line" style="width:100%; background:var(--color-accent); opacity:0.5;"></div>
-                  <div class="template-mini-line" style="width:80%;"></div>
-                  <div class="template-mini-line" style="width:90%;"></div>
-                </div>
-                <div>
-                  <div class="template-mini-line accent" style="width:70%;"></div>
-                  <div class="template-mini-line"></div>
+      </header>
+
+      <main class="page-content">
+        <!-- Template selector -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div class="section-title">Choose Template</div>
+            <span class="badge badge-accent">3 templates</span>
+          </div>
+          <div class="card-body" style="padding-top:16px;">
+            <div class="template-grid">
+              <div class="template-card selected" data-template="minimal">
+                <div class="template-preview">
+                  <div class="template-mini-line accent" style="width:50%;height:10px;margin-bottom:8px;"></div>
+                  <div class="template-mini-line short"></div>
+                  <div class="template-mini-line med"></div>
                   <div class="template-mini-line short"></div>
                 </div>
+                <div class="template-name">Minimal</div>
               </div>
-              <div class="template-name">Modern</div>
-            </div>
-            <div class="template-card" data-template="corporate">
-              <div class="template-preview">
-                <div style="border-bottom:2px solid var(--color-border-strong); padding-bottom:6px; margin-bottom:6px;">
-                  <div class="template-mini-line" style="width:50%; height:8px;"></div>
+              <div class="template-card" data-template="modern">
+                <div class="template-preview" style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
+                  <div style="background:var(--color-accent-light); border-radius:4px; padding:6px;">
+                    <div class="template-mini-line" style="width:100%; background:var(--color-accent); opacity:0.5;">
+                    </div>
+                    <div class="template-mini-line" style="width:80%;"></div>
+                    <div class="template-mini-line" style="width:90%;"></div>
+                  </div>
+                  <div>
+                    <div class="template-mini-line accent" style="width:70%;"></div>
+                    <div class="template-mini-line"></div>
+                    <div class="template-mini-line short"></div>
+                  </div>
                 </div>
-                <div class="template-mini-line"></div>
-                <div class="template-mini-line med"></div>
-                <div class="template-mini-line short"></div>
+                <div class="template-name">Modern</div>
               </div>
-              <div class="template-name">Corporate</div>
+              <div class="template-card" data-template="corporate">
+                <div class="template-preview">
+                  <div
+                    style="border-bottom:2px solid var(--color-border-strong); padding-bottom:6px; margin-bottom:6px;">
+                    <div class="template-mini-line" style="width:50%; height:8px;"></div>
+                  </div>
+                  <div class="template-mini-line"></div>
+                  <div class="template-mini-line med"></div>
+                  <div class="template-mini-line short"></div>
+                </div>
+                <div class="template-name">Corporate</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Builder split -->
-      <div class="builder-layout" style="height:auto; min-height:700px;">
+        <!-- Builder split -->
+        <div class="builder-layout" style="height:auto; min-height:700px;">
 
-        <!-- Editor -->
-        <div class="builder-editor">
-          <div class="builder-panel-header">
-            <div class="builder-panel-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:6px;"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              Resume Editor
+          <!-- Editor -->
+          <div class="builder-editor">
+            <div class="builder-panel-header">
+              <div class="builder-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  style="display:inline;margin-right:6px;">
+                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+                Resume Editor
+              </div>
+              <span class="badge badge-success">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+                Auto-saving
+              </span>
             </div>
-            <span class="badge badge-success">
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-              Auto-saving
-            </span>
-          </div>
-          <div class="builder-panel-body">
+            <div class="builder-panel-body">
 
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                Personal Information
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label">Full Name</label>
-                  <input type="text" id="input-name" value="Jordan Davis" placeholder="Your full name" />
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  Personal Information
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Job Title</label>
-                  <input type="text" id="input-title" value="Senior Software Engineer" placeholder="Your target title" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label">Email</label>
-                  <input type="email" value="jordan@email.com" placeholder="you@email.com" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Phone</label>
-                  <input type="tel" value="+1 (555) 000-1234" placeholder="+1 (555) 000-0000" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label">Location</label>
-                  <input type="text" value="San Francisco, CA" placeholder="City, State" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">LinkedIn URL</label>
-                  <input type="url" value="linkedin.com/in/jordandavis" placeholder="linkedin.com/in/..." />
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                Professional Summary
-              </div>
-              <div class="form-group">
-                <label class="form-label">Summary</label>
-                <textarea id="input-summary" rows="4" placeholder="Write a compelling professional summary…">Senior Software Engineer with 5+ years building scalable distributed systems. Experienced in Python, AWS, and microservices architecture. Passionate about clean code and engineering excellence.</textarea>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                Skills
-              </div>
-              <div class="form-group">
-                <label class="form-label">Skills (comma separated)</label>
-                <input type="text" id="input-skills" value="Python, AWS, Docker, PostgreSQL, REST APIs, Terraform, Git, Jenkins" placeholder="Python, AWS, Docker…" />
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
-                Experience
-              </div>
-              <div style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
                 <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="input-name" value="Jordan Davis" placeholder="Your full name" />
+                  </div>
                   <div class="form-group">
                     <label class="form-label">Job Title</label>
-                    <input type="text" value="Senior Software Engineer" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Company</label>
-                    <input type="text" value="TechCorp Inc." />
+                    <input type="text" id="input-title" value="Senior Software Engineer"
+                      placeholder="Your target title" />
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label">Start Date</label>
-                    <input type="text" value="Jan 2022" placeholder="Mon YYYY" />
+                    <label class="form-label">Email</label>
+                    <input type="email" value="jordan@email.com" placeholder="you@email.com" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">End Date</label>
-                    <input type="text" value="Present" placeholder="Mon YYYY or Present" />
+                    <label class="form-label">Phone</label>
+                    <input type="tel" value="+1 (555) 000-1234" placeholder="+1 (555) 000-0000" />
                   </div>
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Description</label>
-                  <textarea rows="3">Architected scalable microservices handling 2M+ daily requests. Led team of 4 engineers on core platform features. Reduced deployment time 60% via CI/CD automation.</textarea>
-                </div>
-              </div>
-              <button class="btn btn-ghost btn-sm">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add Experience
-              </button>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
-                Projects
-              </div>
-              <div style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
-                <div class="form-group">
-                  <label class="form-label">Project Name</label>
-                  <input type="text" value="Distributed Task Scheduler" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Technologies</label>
-                  <input type="text" value="Python, Redis, Celery, Docker" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Description</label>
-                  <textarea rows="2">Built a fault-tolerant distributed task scheduling system processing 500k jobs/day with 99.95% reliability.</textarea>
-                </div>
-              </div>
-              <button class="btn btn-ghost btn-sm">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add Project
-              </button>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                Education
-              </div>
-              <div style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px;">
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label">Degree</label>
-                    <input type="text" value="B.S. Computer Science" />
+                    <label class="form-label">Location</label>
+                    <input type="text" value="San Francisco, CA" placeholder="City, State" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Institution</label>
-                    <input type="text" value="UC Berkeley" />
+                    <label class="form-label">LinkedIn URL</label>
+                    <input type="url" value="linkedin.com/in/jordandavis" placeholder="linkedin.com/in/..." />
                   </div>
                 </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                  Professional Summary
+                </div>
                 <div class="form-group">
-                  <label class="form-label">Graduation Year</label>
-                  <input type="text" value="2020" style="width:180px;" />
+                  <label class="form-label">Summary</label>
+                  <textarea id="input-summary" rows="4"
+                    placeholder="Write a compelling professional summary…">Senior Software Engineer with 5+ years building scalable distributed systems. Experienced in Python, AWS, and microservices architecture. Passionate about clean code and engineering excellence.</textarea>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon
+                      points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                  Skills
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Skills (comma separated)</label>
+                  <input type="text" id="input-skills"
+                    value="Python, AWS, Docker, PostgreSQL, REST APIs, Terraform, Git, Jenkins"
+                    placeholder="Python, AWS, Docker…" />
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
+                  </svg>
+                  Experience
+                </div>
+                <div id="experience-container">
+                  <div class="experience-block"
+                    style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Job Title</label>
+                        <input type="text" value="Senior Software Engineer" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Company</label>
+                        <input type="text" value="TechCorp Inc." />
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="text" value="Jan 2022" placeholder="Mon YYYY" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="text" value="Present" placeholder="Mon YYYY or Present" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Description</label>
+                      <textarea class="exp-desc"
+                        rows="3">Architected scalable microservices handling 2M+ daily requests. Led team of 4 engineers on core platform features. Reduced deployment time 60% via CI/CD automation.</textarea>
+                    </div>
+                  </div>
+                </div>
+                <button id="btn-add-experience" class="btn btn-ghost btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Add Experience
+                </button>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                  </svg>
+                  Projects
+                </div>
+                <div id="projects-container">
+                  <div class="project-block"
+                    style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
+                    <div class="form-group">
+                      <label class="form-label">Project Name</label>
+                      <input type="text" value="Distributed Task Scheduler" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Technologies</label>
+                      <input type="text" value="Python, Redis, Celery, Docker" />
+                    </div>
+                    <div class="form-group">
+                      <textarea class="proj-desc"
+                        rows="2">Built a fault-tolerant distributed task scheduling system processing 500k jobs/day with 99.95% reliability.</textarea>
+                    </div>
+                  </div>
+                </div>
+                <button id="btn-add-project" class="btn btn-ghost btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Add Project
+                </button>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                  Education
+                </div>
+                <div id="education-container">
+                  <div class="education-block"
+                    style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label">Degree</label>
+                        <input type="text" value="B.S. Computer Science" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Institution</label>
+                        <input type="text" value="UC Berkeley" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Graduation Year</label>
+                      <input type="text" value="2020" style="width:180px;" />
+                    </div>
+                  </div>
+                </div>
+                <button id="btn-add-education" class="btn btn-ghost btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Add Education
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="builder-preview">
+            <div class="builder-panel-header">
+              <div class="builder-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  style="display:inline;margin-right:6px;">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Live Preview
+              </div>
+            </div>
+            <div class="builder-panel-body">
+              <div class="resume-paper" data-template="minimal">
+                <div class="resume-name">Jordan Davis</div>
+                <div class="resume-title">Senior Software Engineer</div>
+                <div class="resume-contact">
+                  <span>jordan@email.com</span>
+                  <span>+1 (555) 000-1234</span>
+                  <span>San Francisco, CA</span>
+                  <span>linkedin.com/in/jordandavis</span>
+                </div>
+
+                <div class="resume-section-title">Summary</div>
+                <p class="resume-text resume-summary-text">Senior Software Engineer with 5+ years building scalable
+                  distributed systems. Experienced in Python, AWS, and microservices architecture. Passionate about
+                  clean code and engineering excellence.</p>
+
+                <div class="resume-section-title">Skills</div>
+                <div class="resume-skill-chips">
+                  <span class="resume-chip">Python</span>
+                  <span class="resume-chip">AWS</span>
+                  <span class="resume-chip">Docker</span>
+                  <span class="resume-chip">PostgreSQL</span>
+                  <span class="resume-chip">REST APIs</span>
+                  <span class="resume-chip">Terraform</span>
+                  <span class="resume-chip">Git</span>
+                  <span class="resume-chip">Jenkins</span>
+                </div>
+
+                <div class="resume-section-title">Experience</div>
+                <div class="resume-exp-item">
+                  <div class="resume-exp-title">Senior Software Engineer</div>
+                  <div class="resume-exp-company">TechCorp Inc.</div>
+                  <div class="resume-exp-period">Jan 2022 – Present</div>
+                  <div class="resume-exp-desc">Architected scalable microservices handling 2M+ daily requests. Led team
+                    of 4 engineers on core platform features. Reduced deployment time 60% via CI/CD automation.</div>
+                </div>
+                <div class="resume-exp-item">
+                  <div class="resume-exp-title">Software Engineer</div>
+                  <div class="resume-exp-company">StartupXYZ</div>
+                  <div class="resume-exp-period">Jun 2020 – Dec 2021</div>
+                  <div class="resume-exp-desc">Developed RESTful APIs serving 500k+ users. Migrated monolithic app to
+                    microservices, improving scalability by 3x. Implemented automated testing suite achieving 95%
+                    coverage.</div>
+                </div>
+
+                <div class="resume-section-title">Projects</div>
+                <div class="resume-exp-item">
+                  <div class="resume-exp-title">Distributed Task Scheduler</div>
+                  <div class="resume-exp-company" style="font-size:0.8rem;">Python · Redis · Celery · Docker</div>
+                  <div class="resume-exp-desc">Fault-tolerant task scheduling system processing 500k jobs/day with
+                    99.95% reliability.</div>
+                </div>
+
+                <div class="resume-section-title">Education</div>
+                <div class="resume-exp-item">
+                  <div class="resume-exp-title">B.S. Computer Science</div>
+                  <div class="resume-exp-company">UC Berkeley</div>
+                  <div class="resume-exp-period">2020</div>
                 </div>
               </div>
             </div>
-
           </div>
+
         </div>
-
-        <!-- Preview -->
-        <div class="builder-preview">
-          <div class="builder-panel-header">
-            <div class="builder-panel-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:6px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Live Preview
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-ghost btn-sm">Zoom in</button>
-              <button class="btn btn-ghost btn-sm">Zoom out</button>
-            </div>
-          </div>
-          <div class="builder-panel-body">
-            <div class="resume-paper" data-template="minimal">
-              <div class="resume-name">Jordan Davis</div>
-              <div class="resume-title">Senior Software Engineer</div>
-              <div class="resume-contact">
-                <span>jordan@email.com</span>
-                <span>+1 (555) 000-1234</span>
-                <span>San Francisco, CA</span>
-                <span>linkedin.com/in/jordandavis</span>
-              </div>
-
-              <div class="resume-section-title">Summary</div>
-              <p class="resume-text resume-summary-text">Senior Software Engineer with 5+ years building scalable distributed systems. Experienced in Python, AWS, and microservices architecture. Passionate about clean code and engineering excellence.</p>
-
-              <div class="resume-section-title">Skills</div>
-              <div class="resume-skill-chips">
-                <span class="resume-chip">Python</span>
-                <span class="resume-chip">AWS</span>
-                <span class="resume-chip">Docker</span>
-                <span class="resume-chip">PostgreSQL</span>
-                <span class="resume-chip">REST APIs</span>
-                <span class="resume-chip">Terraform</span>
-                <span class="resume-chip">Git</span>
-                <span class="resume-chip">Jenkins</span>
-              </div>
-
-              <div class="resume-section-title">Experience</div>
-              <div class="resume-exp-item">
-                <div class="resume-exp-title">Senior Software Engineer</div>
-                <div class="resume-exp-company">TechCorp Inc.</div>
-                <div class="resume-exp-period">Jan 2022 – Present</div>
-                <div class="resume-exp-desc">Architected scalable microservices handling 2M+ daily requests. Led team of 4 engineers on core platform features. Reduced deployment time 60% via CI/CD automation.</div>
-              </div>
-              <div class="resume-exp-item">
-                <div class="resume-exp-title">Software Engineer</div>
-                <div class="resume-exp-company">StartupXYZ</div>
-                <div class="resume-exp-period">Jun 2020 – Dec 2021</div>
-                <div class="resume-exp-desc">Developed RESTful APIs serving 500k+ users. Migrated monolithic app to microservices, improving scalability by 3x. Implemented automated testing suite achieving 95% coverage.</div>
-              </div>
-
-              <div class="resume-section-title">Projects</div>
-              <div class="resume-exp-item">
-                <div class="resume-exp-title">Distributed Task Scheduler</div>
-                <div class="resume-exp-company" style="font-size:0.8rem;">Python · Redis · Celery · Docker</div>
-                <div class="resume-exp-desc">Fault-tolerant task scheduling system processing 500k jobs/day with 99.95% reliability.</div>
-              </div>
-
-              <div class="resume-section-title">Education</div>
-              <div class="resume-exp-item">
-                <div class="resume-exp-title">B.S. Computer Science</div>
-                <div class="resume-exp-company">UC Berkeley</div>
-                <div class="resume-exp-period">2020</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
-</div>
 
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
+
 </html>

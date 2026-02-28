@@ -99,6 +99,85 @@ function applyTemplate(name) {
 }
 
 /* ---- Live Resume Preview ---- */
+function renderDynamicPreview() {
+  // Experience
+  const expContainer = document.getElementById('experience-container');
+  if (expContainer) {
+    const blocks = expContainer.querySelectorAll('.experience-block');
+    let expHTML = "";
+    blocks.forEach(block => {
+      const inputs = block.querySelectorAll('input, textarea');
+      const title = inputs[0]?.value || "";
+      const company = inputs[1]?.value || "";
+      const start = inputs[2]?.value || "";
+      const end = inputs[3]?.value || "";
+      const desc = inputs[4]?.value || "";
+      if (title || company) {
+        expHTML += `
+          <div class="resume-exp-item">
+            <div class="resume-exp-title">${title}</div>
+            <div class="resume-exp-company">${company}</div>
+            <div class="resume-exp-period">${start} ${end ? '– ' + end : ''}</div>
+            <div class="resume-exp-desc">${desc}</div>
+          </div>
+        `;
+      }
+    });
+
+    // Find the marker in the template and append after it
+    const titleMarkers = document.querySelectorAll('.resume-section-title');
+    let expMarker;
+    titleMarkers.forEach(t => { if (t.textContent.includes('Experience')) expMarker = t; });
+
+    if (expMarker && expMarker.nextElementSibling) {
+      // Remove all elements until we see the next section title
+      let curr = expMarker.nextElementSibling;
+      while (curr && !curr.classList.contains('resume-section-title')) {
+        let nxt = curr.nextElementSibling;
+        curr.remove();
+        curr = nxt;
+      }
+      expMarker.insertAdjacentHTML('afterend', expHTML);
+    }
+  }
+
+  // Projects
+  const projContainer = document.getElementById('projects-container');
+  if (projContainer) {
+    const blocks = projContainer.querySelectorAll('.project-block');
+    let projHTML = "";
+    blocks.forEach(block => {
+      const inputs = block.querySelectorAll('input, textarea');
+      const title = inputs[0]?.value || "";
+      const tech = inputs[1]?.value || "";
+      const desc = inputs[2]?.value || "";
+      if (title) {
+        projHTML += `
+          <div class="resume-exp-item">
+            <div class="resume-exp-title">${title}</div>
+            ${tech ? `<div class="resume-exp-company" style="font-size:0.8rem;">${tech}</div>` : ''}
+            <div class="resume-exp-desc">${desc}</div>
+          </div>
+        `;
+      }
+    });
+
+    const titleMarkers = document.querySelectorAll('.resume-section-title');
+    let pMarker;
+    titleMarkers.forEach(t => { if (t.textContent.includes('Projects')) pMarker = t; });
+
+    if (pMarker && pMarker.nextElementSibling) {
+      let curr = pMarker.nextElementSibling;
+      while (curr && !curr.classList.contains('resume-section-title')) {
+        let nxt = curr.nextElementSibling;
+        curr.remove();
+        curr = nxt;
+      }
+      pMarker.insertAdjacentHTML('afterend', projHTML);
+    }
+  }
+}
+
 function initResumeSync() {
   const fields = {
     'input-name': '.resume-name',
@@ -122,7 +201,15 @@ function initResumeSync() {
       }
     });
   });
+
+  // Attach generic change/input listener for dynamic components
+  document.addEventListener('input', (e) => {
+    if (e.target.closest('.experience-block') || e.target.closest('.project-block') || e.target.closest('.education-block')) {
+      renderDynamicPreview();
+    }
+  });
 }
+
 
 /* ---- Chat Interface ---- */
 function initChat() {
@@ -132,38 +219,41 @@ function initChat() {
   if (!input || !messagesWrap) return;
 
   async function sendMessage() {
-  const text = input.value.trim();
-  if (!text) return;
+    const text = input.value.trim();
+    if (!text) return;
 
-  appendMessage(text, 'user');
-  input.value = '';
-  input.style.height = 'auto';
+    appendMessage(text, 'user');
+    input.value = '';
+    input.style.height = 'auto';
 
-  const typing = showTyping();
+    const typing = showTyping();
 
-  try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        query: text,
-        resume: globalResumeText,
-        job: globalJobDesc
-      })
-    });
+    // Pull the latest job description dynamically
+    const currentJobDesc = document.getElementById("jobDesc")?.value || globalJobDesc;
 
-    const data = await res.json();
-    typing.remove();
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query: text,
+          resume: globalResumeText,
+          job: currentJobDesc
+        })
+      });
 
-    appendMessage(data.response || "No response", 'bot');
+      const data = await res.json();
+      typing.remove();
 
-  } catch (err) {
-    typing.remove();
-    appendMessage("Error connecting to AI.", 'bot');
+      appendMessage(data.response || "No response", 'bot');
+
+    } catch (err) {
+      typing.remove();
+      appendMessage("Error connecting to AI.", 'bot');
+    }
   }
-}
 
 
 
@@ -262,53 +352,127 @@ function initHistoryActions() {
 /* ---- Upload zone ---- */
 function initUploadZone() {
   document.querySelectorAll('.upload-zone').forEach((zone) => {
-
-    // Drag over
     zone.addEventListener('dragover', (e) => {
       e.preventDefault();
       zone.style.borderColor = 'var(--color-accent)';
       zone.style.background = 'var(--color-accent-light)';
     });
-
-    // Drag leave
     zone.addEventListener('dragleave', () => {
       zone.style.borderColor = '';
       zone.style.background = '';
     });
-
-    // Drop
     zone.addEventListener('drop', (e) => {
       e.preventDefault();
       zone.style.borderColor = '';
       zone.style.background = '';
-
       const file = e.dataTransfer.files[0];
-      if (file) {
-        globalResumeFile = file;
-        zone.querySelector('p').innerHTML =
-          `<strong>${file.name}</strong><br>Ready to analyze`;
-      }
+      if (file) handleFileUpload(file, zone);
     });
-
-    // Click upload
     zone.addEventListener('click', () => {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = '.pdf,.doc,.docx';
-
       input.onchange = (e) => {
         const file = e.target.files[0];
-        if (file) {
-          globalResumeFile = file;
-          zone.querySelector('p').innerHTML =
-            `<strong>${file.name}</strong><br>Ready to analyze`;
-        }
+        if (file) handleFileUpload(file, zone);
       };
-
       input.click();
     });
-
   });
+}
+
+function handleFileUpload(file, zone) {
+  globalResumeFile = file;
+  zone.querySelector('p').innerHTML = `<strong>${file.name}</strong><br>Ready to analyze`;
+
+  // If we are on the Resume Builder page, trigger the auto-populate
+  if (document.getElementById("input-name")) {
+    parseResumeForBuilder(file);
+  } else if (document.getElementById("chatMessages")) {
+    // If we are on the Interview Coach page, extract text silently for AI context
+    extractResumeForCoach(file);
+  }
+}
+
+async function extractResumeForCoach(file) {
+  let formData = new FormData();
+  formData.append("resume", file);
+
+  try {
+    const res = await fetch("/api/extract-text", { method: "POST", body: formData });
+    const data = await res.json();
+    if (data.text) {
+      globalResumeText = data.text;
+      // Alert the user via a small UI update or toast ideally, but console works for background
+      console.log("Resume context loaded for Interview Coach");
+    }
+  } catch (err) {
+    console.error("Failed to extract resume text for Coach:", err);
+  }
+}
+
+async function parseResumeForBuilder(file) {
+  let formData = new FormData();
+  formData.append("resume", file);
+
+  const jobDesc = document.getElementById("jobDesc")?.value || "";
+  formData.append("job_desc", jobDesc);
+
+  const btn = document.querySelector(".btn-primary[style*='margin-top']");
+  if (btn) btn.innerText = "Building Resume...";
+
+  try {
+    const res = await fetch("/api/parse-resume", { method: "POST", body: formData });
+    const data = await res.json();
+    if (data.parsed) {
+      populateBuilder(data.parsed);
+      alert("Resume successfully extracted and tailored into the Builder!");
+    }
+  } catch (err) {
+    console.error("Failed to build resume:", err);
+  } finally {
+    if (btn) btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Build Resume`;
+  }
+}
+
+function populateBuilder(parsed) {
+  // Personal Info
+  if (parsed.personal) {
+    if (parsed.personal.name) {
+      document.getElementById('input-name').value = parsed.personal.name;
+      document.querySelector('.resume-name').textContent = parsed.personal.name;
+    }
+    if (parsed.personal.title) {
+      document.getElementById('input-title').value = parsed.personal.title;
+      document.querySelector('.resume-title').textContent = parsed.personal.title;
+    }
+    if (parsed.personal.summary) {
+      document.getElementById('input-summary').value = parsed.personal.summary;
+      document.querySelector('.resume-summary-text').textContent = parsed.personal.summary;
+    }
+
+    // Attempt to set contact strings
+    const contactKeys = ["email", "phone", "location", "linkedin"];
+    const contactWrap = document.querySelector('.resume-contact');
+    let contactHTML = "";
+    contactKeys.forEach(k => {
+      if (parsed.personal[k]) {
+        contactHTML += `<span>${parsed.personal[k]}</span>`;
+      }
+    });
+    if (contactWrap && contactHTML) contactWrap.innerHTML = contactHTML;
+  }
+
+  // Skills
+  if (parsed.skills && Array.isArray(parsed.skills)) {
+    const skillStr = parsed.skills.join(", ");
+    document.getElementById('input-skills').value = skillStr;
+    const skillHTML = parsed.skills.map((s) => `<span class="resume-chip">${s}</span>`).join('');
+    document.querySelector('.resume-skill-chips').innerHTML = skillHTML;
+  }
+
+  // Note: Handling array updates for Exp/Proj/Edu requires the complex sync logic
+  // we will add next.
 }
 
 
@@ -406,6 +570,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 async function runATS() {
+  // Check if we are in builder view. If so, override this to run the builder logic.
+  if (document.getElementById("input-name")) {
+    if (!globalResumeFile) {
+      alert("Upload a resume first to build!");
+      return;
+    }
+    parseResumeForBuilder(globalResumeFile);
+    return;
+  }
+
+  // Dashboard logic
   if (!globalResumeFile) {
     alert("Upload resume first");
     return;
@@ -425,13 +600,12 @@ async function runATS() {
 
     const data = await res.json();
     globalResumeText = data.resume_text || "";
-  updateDashboard(data);  
     console.log("ATS Result:", data);
 
-    // Example UI update
-    if (data.analysis) {
-      const score = data.analysis.total_score || 0;
-      animateScoreRing(score);
+    if (typeof updateDashboard === "function") {
+      updateDashboard(data);
+    } else {
+      alert("Resume analyzed successfully! Head over to the Dashboard to see your results.");
     }
 
   } catch (err) {
@@ -439,3 +613,127 @@ async function runATS() {
     alert("ATS failed");
   }
 }
+
+/* ---- Builder Dynamic Blocks ---- */
+/* ---- Builder Dynamic Blocks ---- */
+document.addEventListener("click", (e) => {
+  const addExp = e.target.closest("#btn-add-experience");
+  if (addExp) {
+    e.preventDefault();
+    const container = document.getElementById("experience-container");
+    const html = `
+    <div class="experience-block" style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title</label><input type="text" placeholder="Title" /></div>
+        <div class="form-group"><label class="form-label">Company</label><input type="text" placeholder="Company" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Start Date</label><input type="text" placeholder="Mon YYYY" /></div>
+        <div class="form-group"><label class="form-label">End Date</label><input type="text" placeholder="Mon YYYY" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="exp-desc" rows="3"></textarea></div>
+    </div>`;
+    container.insertAdjacentHTML("beforeend", html);
+    renderDynamicPreview();
+  }
+
+  const addProj = e.target.closest("#btn-add-project");
+  if (addProj) {
+    e.preventDefault();
+    const container = document.getElementById("projects-container");
+    const html = `
+    <div class="project-block" style="border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; margin-bottom:12px;">
+      <div class="form-group"><label class="form-label">Project Name</label><input type="text" placeholder="Project" /></div>
+      <div class="form-group"><label class="form-label">Technologies</label><input type="text" placeholder="Tech" /></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="proj-desc" rows="2"></textarea></div>
+    </div>`;
+    container.insertAdjacentHTML("beforeend", html);
+    renderDynamicPreview();
+  }
+
+  const exportPdfBtn = e.target.closest("#btn-export-pdf");
+  if (exportPdfBtn) {
+    e.preventDefault();
+    const element = document.querySelector('.resume-paper');
+    const oldText = exportPdfBtn.innerText;
+    exportPdfBtn.innerText = "Exporting...";
+
+    // Configure html2pdf options
+    const opt = {
+      margin: 0,
+      filename: 'Tailored_Resume.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).outputPdf('datauristring').then(function (pdfAsString) {
+      // Create a hidden form to POST the base64 string to the server
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/api/download-pdf';
+
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'pdf_base64';
+      input.value = pdfAsString;
+
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+      document.body.removeChild(form);
+
+      exportPdfBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg> Export PDF`;
+    }).catch(err => {
+      console.error('PDF generation error:', err);
+      exportPdfBtn.innerHTML = `Error. Try Again`;
+    });
+  }
+
+  const saveVersionBtn = e.target.closest("#btn-save-version");
+  if (saveVersionBtn) {
+    e.preventDefault();
+    const resumeHTML = document.querySelector('.resume-paper').innerHTML;
+    // We also save the raw values of the input panels to restore them
+    const inputs = {
+      name: document.getElementById('input-name')?.value || "",
+      title: document.getElementById('input-title')?.value || "",
+      summary: document.getElementById('input-summary')?.value || "",
+      skills: document.getElementById('input-skills')?.value || "",
+      expHTML: document.getElementById('experience-container')?.innerHTML || "",
+      projHTML: document.getElementById('projects-container')?.innerHTML || "",
+    };
+
+    const saveData = {
+      preview: resumeHTML,
+      inputs: inputs
+    };
+
+    localStorage.setItem('saved_resume', JSON.stringify(saveData));
+
+    const oldHtml = saveVersionBtn.innerHTML;
+    saveVersionBtn.innerHTML = "Saved!";
+    setTimeout(() => { saveVersionBtn.innerHTML = oldHtml; }, 2000);
+  }
+});
+
+/* ---- Restore Saved Version ---- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("input-name")) {
+    const saved = localStorage.getItem('saved_resume');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        if (data.preview) document.querySelector('.resume-paper').innerHTML = data.preview;
+        if (data.inputs) {
+          if (document.getElementById('input-name')) document.getElementById('input-name').value = data.inputs.name;
+          if (document.getElementById('input-title')) document.getElementById('input-title').value = data.inputs.title;
+          if (document.getElementById('input-summary')) document.getElementById('input-summary').value = data.inputs.summary;
+          if (document.getElementById('input-skills')) document.getElementById('input-skills').value = data.inputs.skills;
+          if (document.getElementById('experience-container')) document.getElementById('experience-container').innerHTML = data.inputs.expHTML;
+          if (document.getElementById('projects-container')) document.getElementById('projects-container').innerHTML = data.inputs.projHTML;
+        }
+      } catch (e) { console.error("Could not restore layout", e); }
+    }
+  }
+});
