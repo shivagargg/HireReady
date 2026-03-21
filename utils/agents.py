@@ -37,7 +37,18 @@ lemmatizer = WordNetLemmatizer()
 
 
 # ==============================
-# 🎯 ATS Engine
+# 🤖 ML Scorer (at module level)
+# ==============================
+try:
+    from utils.ml_scorer import predict_all as _ml_predict_all
+    _ML_AVAILABLE = True
+except Exception as _ml_err:
+    print(f"[WARN] ML scorer not available: {_ml_err}. Run: python utils/train_model.py")
+    _ML_AVAILABLE = False
+
+
+# ==============================
+# 🎯 ATS Engine (legacy — kept for readability score utility)
 # ==============================
 class ResumeATS:
 
@@ -72,53 +83,109 @@ def extract_text_from_pdf(pdf_bytes):
 
 
 # ==============================
-# 🤖 ATS Analysis
+# 🤖 ATS Analysis (ML-Powered)
 # ==============================
 def get_ats_analysis(resume_text, job_description):
-
-    sem_score = ResumeATS.get_semantic_similarity(resume_text, job_description)
-    readability = ResumeATS.get_readability_score(resume_text)
-
-    prompt = f"""
-    You are a Weighted ATS. Give JSON scores based on:
-    - Skills (40%), Experience (30%), Keywords (15%), Education (10%), Readability (5%).
-    Current Readability: {readability}. Semantic Base: {sem_score}%.
-    Industry Keywords: {json.dumps(INDUSTRY_KEYWORDS)}
-
-    JSON format (valid JSON only):
-    {{
-        "total_score": 0,
-        "category_scores": {{
-            "skills": 0,
-            "experience": 0,
-            "keywords": 0,
-            "education": 0,
-            "readability": {readability}
-        }},
-        "missing_keywords": {{
-            "technical": [],
-            "tools": [],
-            "soft_skills": []
-        }},
-        "present_keywords": {{
-            "technical": [],
-            "tools": [],
-            "soft_skills": []
-        }},
-        "suggestions": []
-    }}
-
-    RESUME: {resume_text}
-    JD: {job_description}
+    """
+    Returns ATS analysis with ALL numerical scores from the ML model.
+    Groq is only called for: keyword lists (present/missing) + suggestions.
     """
 
-    completion = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"}
-    )
+    # ── Step 1: ML scores (deterministic, model-backed) ──────────────────────
+    if _ML_AVAILABLE:
+        ml_result = _ml_predict_all(resume_text, job_description)
+        total_score    = ml_result["total_score"]
+        category_scores = ml_result["category_scores"]
+        sem_score      = ml_result["semantic"]
+        resume_skills  = ml_result.get("_resume_skills", [])
+        detected_role  = ml_result.get("_detected_role", "")
+        features       = ml_result.get("features", {})
+    else:
+        # Graceful fallback to readability + semantic only
+        sem_score = ResumeATS.get_semantic_similarity(resume_text, job_description)
+        readability = ResumeATS.get_readability_score(resume_text)
+        total_score = sem_score
+        category_scores = {
+            "skills": sem_score, "experience": 50.0, "keywords": sem_score,
+            "education": 70.0, "readability": readability
+        }
+        resume_skills  = []
+        detected_role  = ""
+        features = {}
 
-    return json.loads(completion.choices[0].message.content), sem_score
+    # ── Step 2: Groq — ONLY for textual outputs ───────────────────────────────
+    # Build a lean prompt that provides ML context so Groq is deterministic
+    features_summary = json.dumps({
+        "experience_years": features.get("experience_years", "?"),
+        "projects_count": features.get("projects_count", "?"),
+        "has_certification": features.get("has_certification", 0),
+        "education_level": features.get("education_level", "?"),
+        "skills_found": resume_skills[:20],
+    }, indent=2)
+
+    prompt = f"""
+You are an ATS assistant. The numeric scores have already been calculated by an ML model.
+Your ONLY job is to identify keyword gaps and give improvement suggestions based on the resume vs job description.
+
+ML Score: {total_score}/100
+Detected Role: {detected_role}
+Resume Features:
+{features_summary}
+
+Return ONLY valid JSON in this exact format (no markdown, no explanation):
+{{
+    "missing_keywords": {{
+        "technical": [],
+        "tools": [],
+        "soft_skills": []
+    }},
+    "present_keywords": {{
+        "technical": [],
+        "tools": [],
+        "soft_skills": []
+    }},
+    "suggestions": [
+        {{
+            "title": "short title",
+            "summary": "1-2 sentence actionable advice",
+            "priority": "high|medium|quick|strength"
+        }}
+    ]
+}}
+
+RESUME (first 3000 chars):
+{resume_text[:3000]}
+
+JOB DESCRIPTION (first 2000 chars):
+{job_description[:2000]}
+"""
+
+    try:
+        completion = client.chat.completions.create(
+            model="llama-3.1-8b-instant",
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+            temperature=0.1,  # low temperature = more consistent output
+        )
+        groq_result = json.loads(completion.choices[0].message.content)
+    except Exception as e:
+        print(f"[WARN] Groq keyword analysis failed: {e}")
+        groq_result = {
+            "missing_keywords": {"technical": [], "tools": [], "soft_skills": []},
+            "present_keywords": {"technical": resume_skills[:10], "tools": [], "soft_skills": []},
+            "suggestions": []
+        }
+
+    # ── Step 3: Merge ML scores + Groq text ──────────────────────────────────
+    analysis = {
+        "total_score": total_score,
+        "category_scores": category_scores,
+        "missing_keywords": groq_result.get("missing_keywords", {}),
+        "present_keywords": groq_result.get("present_keywords", {}),
+        "suggestions": groq_result.get("suggestions", []),
+    }
+
+    return analysis, sem_score
 
 
 # ==============================
