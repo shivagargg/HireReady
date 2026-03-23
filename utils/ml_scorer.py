@@ -274,8 +274,8 @@ def predict_all(resume_text: str, job_desc: str = "") -> dict:
 
     import numpy as np
     X = np.array([row])
-    raw_score = float(model.predict(X)[0])
-    total_score = round(max(0.0, min(100.0, raw_score)), 2)
+    ml_strength_score = float(model.predict(X)[0])
+    ml_strength_score = max(0.0, min(100.0, ml_strength_score))
 
     # Compute individual category scores (deterministic formulas)
     resume_skills    = feats["_resume_skills"]
@@ -284,6 +284,13 @@ def predict_all(resume_text: str, job_desc: str = "") -> dict:
     keyword_match    = _compute_keyword_match(resume_text, job_desc)
     education_score  = _compute_education_score(feats["education_level"])
     readability      = _compute_readability_score(resume_text)
+
+    # The ML model evaluates the STANDALONE quality of the resume (experience, projects, etc).
+    # To get a true ATS score, we must penalize it if the resume doesn't match the specific Job Description.
+    # We blend the ML Strength (50% weight) with the JD Fit (50% weight)
+    jd_fit_score = (skill_match_pct + keyword_match) / 2.0
+    final_ats_score = (ml_strength_score * 0.5) + (jd_fit_score * 0.5)
+    total_score = round(max(0.0, min(100.0, final_ats_score)), 2)
 
     # Weighted composite check (should be close to ML prediction)
     # This is informational — ML score is already the ground truth
